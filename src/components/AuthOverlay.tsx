@@ -24,7 +24,7 @@ export default function AuthOverlay({ onLogin, onGuest, isLoading, errorMsg }: A
   return (
     <div 
       id="auth-shield" 
-      className="absolute inset-0 bg-cream/95 backdrop-blur-md z-50 flex flex-col justify-start sm:justify-center items-center p-3 sm:p-6 overflow-y-auto"
+      className="absolute inset-0 bg-cream/95 backdrop-blur-md z-50 flex flex-col justify-start items-center p-3 sm:p-6 overflow-y-auto"
     >
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
