@@ -156,6 +156,7 @@ app.post("/api/gemini/generate", async (req, res) => {
     let response = null;
     let success = false;
     let lastError: any = null;
+    const modelErrors: string[] = [];
     const modelsToTry = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-pro"];
 
     for (const modelName of modelsToTry) {
@@ -227,11 +228,12 @@ The explanation MUST be highly comprehensive, high-yield, and detailed, mapping 
       } catch (err: any) {
         console.warn(`Failed with model: ${modelName}. Error:`, err.message || err);
         lastError = err;
+        modelErrors.push(`${modelName}: ${String(err?.message || err).slice(0, 180)}`);
       }
     }
 
     if (!success || !response) {
-      throw lastError || new Error("All fallback models failed to generate content.");
+      throw new Error(modelErrors.length ? modelErrors.join(" | ") : (lastError?.message || "All fallback models failed to generate content."));
     }
 
     const textResult = response.text;
