@@ -97,7 +97,7 @@ export default function AuthOverlay({ onLogin, onGuest, isLoading, errorMsg }: A
               type="text"
               autoComplete="off"
               spellCheck={false}
-              placeholder="Paste Gemini Key (Only for Gemini 2.5 Flash)" 
+              placeholder="Paste Gemini Key (Uses Gemini 3.5 Flash-Lite)" 
               value={geminiKey}
               onChange={(e) => setGeminiKey(e.target.value)}
               className="w-full pl-12 pr-4 py-3 bg-matcha-bg/50 border-2 border-matcha-light rounded-xl outline-none text-text-dark font-sans placeholder-matcha-light focus:border-strawberry-dark focus:bg-white transition-all text-sm"
