@@ -1,0 +1,11 @@
+{
+  "projectId": "dsmind-v2",
+  "appId": "1:966458399286:web:fe6ae965d6abaa23739697",
+  "apiKey": "AIzaSyAqEyfXrRcNP76dVFZrjLCUPUEITQ90CfA",
+  "authDomain": "dsmind-v2.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "dsmind-v2.firebasestorage.app",
+  "messagingSenderId": "966458399286",
+  "measurementId": "G-T1STFP5HZN",
+  "oAuthClientId": ""
+}
