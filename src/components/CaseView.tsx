@@ -6,12 +6,13 @@ import { CaseData } from "../types";
 interface CaseViewProps {
   caseData: CaseData | null;
   apiState: "pending" | "connected" | "failed";
+  apiError?: string;
   isLoading: boolean;
   onConfirmAnswer: (isCorrect: boolean) => void;
   onNextCase: () => void;
 }
 
-export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswer, onNextCase }: CaseViewProps) {
+export default function CaseView({ caseData, apiState, apiError, isLoading, onConfirmAnswer, onNextCase }: CaseViewProps) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [hasEvaluated, setHasEvaluated] = useState(false);
   const [tickerMessage, setTickerMessage] = useState<{ text: string; isCorrect: boolean } | null>(null);
@@ -67,8 +68,11 @@ export default function CaseView({ caseData, apiState, isLoading, onConfirmAnswe
         )}
         {apiState === "failed" && (
           <div id="api-status" className="w-full py-2 px-3 bg-strawberry-light text-strawberry-dark border border-strawberry-pink/30 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
-            <AlertTriangle className="w-3.5 h-3.5" />
-            <span>⚠️ Live API unavailable — using local review mode</span>
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span className="break-words min-w-0">
+              ⚠️ Live API unavailable — using local review mode
+              {apiError && <span className="block font-mono text-[10px] font-medium mt-1 opacity-80">Reason: {apiError}</span>}
+            </span>
           </div>
         )}
       </div>
