@@ -54,6 +54,7 @@ export default function App() {
     return localStorage.getItem("dsmind-custom-gemini-key") || "";
   });
   const [isKeyModalOpen, setIsKeyModalOpen] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   // In-app celebration overlay states
   const [showLevelUp, setShowLevelUp] = useState(false);
@@ -234,11 +235,17 @@ export default function App() {
         headers,
         body: JSON.stringify({ focus: focusArea, difficulty })
       });
-      if (!res.ok) throw new Error("API failure status");
+      if (!res.ok) {
+        let detail = "status " + res.status;
+        try { const j = await res.json(); if (j?.error) detail = j.error; } catch {}
+        throw new Error(detail);
+      }
       const data = await res.json();
       setCaseData(data);
       setApiState("connected");
-    } catch (err) {
+      setApiError("");
+    } catch (err: any) {
+      const serverErr = String(err?.message || err);
       console.warn("Backend API not reachable. Checking for custom client key...", err);
       if (customKey && customKey.trim() !== "") {
         try {
@@ -364,7 +371,11 @@ You MUST respond strictly with a valid JSON object matching this schema structur
             })
           });
 
-          if (!directRes.ok) throw new Error("Direct Gemini REST call failed: status " + directRes.status);
+          if (!directRes.ok) {
+            let detail = "";
+            try { const j = await directRes.json(); detail = j?.error?.message || ""; } catch {}
+            throw new Error(`Gemini returned ${directRes.status}${detail ? ": " + detail : ""}`);
+          }
           const rawResult = await directRes.json();
           const responseText = rawResult.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!responseText) throw new Error("Empty response text from direct Gemini REST API");
@@ -372,12 +383,15 @@ You MUST respond strictly with a valid JSON object matching this schema structur
           const parsedData = JSON.parse(responseText);
           setCaseData(parsedData);
           setApiState("connected");
-        } catch (clientErr) {
+          setApiError("");
+        } catch (clientErr: any) {
           console.error("Direct browser-to-Gemini REST query failed:", clientErr);
+          setApiError(String(clientErr?.message || clientErr).slice(0, 300));
           setApiState("failed");
           fallbackToLocalQuestion(focusArea);
         }
       } else {
+        setApiError(serverErr.slice(0, 300));
         setApiState("failed");
         fallbackToLocalQuestion(focusArea);
       }
@@ -572,6 +586,7 @@ You MUST respond strictly with a valid JSON object matching this schema structur
             <CaseView 
               caseData={caseData}
               apiState={apiState}
+              apiError={apiError}
               isLoading={isCaseLoading}
               onConfirmAnswer={handleConfirmAnswer}
               onNextCase={() => fetchNextAICase(currentFocus)}
