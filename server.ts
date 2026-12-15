@@ -38,7 +38,7 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok", apiConnected: hasKey });
 });
 
-// API Route to generate DSM-5 board questions using gemini-3.5-flash
+// API Route to generate DSM-5 board questions using Gemini 3.5 Flash-Lite (with fallbacks)
 app.post("/api/gemini/generate", async (req, res) => {
   try {
     const { focus, difficulty } = req.body;
@@ -157,7 +157,7 @@ app.post("/api/gemini/generate", async (req, res) => {
     let success = false;
     let lastError: any = null;
     const modelErrors: string[] = [];
-    const modelsToTry = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-pro"];
+    const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"];
 
     for (const modelName of modelsToTry) {
       try {
