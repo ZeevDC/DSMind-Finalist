@@ -357,25 +357,29 @@ You MUST respond strictly with a valid JSON object matching this schema structur
   "explanation": "A highly detailed, criteria-by-criteria, high-yield clinical breakdown explaining why the correct option is correct and why each distractor is incorrect."
 }`;
 
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${customKey.trim()}`;
-          const directRes = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: promptText }] }],
-              generationConfig: {
-                responseMimeType: "application/json",
-                temperature: 0.85
-              },
-              systemInstruction: { parts: [{ text: systemPersona }] }
-            })
-          });
-
-          if (!directRes.ok) {
+          const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"];
+          let directRes: Response | null = null;
+          let lastDirectErr = "";
+          for (const modelName of modelsToTry) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${customKey.trim()}`;
+            const attempt = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: {
+                  responseMimeType: "application/json",
+                  temperature: 0.85
+                },
+                systemInstruction: { parts: [{ text: systemPersona }] }
+              })
+            });
+            if (attempt.ok) { directRes = attempt; break; }
             let detail = "";
-            try { const j = await directRes.json(); detail = j?.error?.message || ""; } catch {}
-            throw new Error(`Gemini returned ${directRes.status}${detail ? ": " + detail : ""}`);
+            try { const j = await attempt.json(); detail = j?.error?.message || ""; } catch {}
+            lastDirectErr = `${modelName} returned ${attempt.status}${detail ? ": " + detail : ""}`;
           }
+          if (!directRes) throw new Error(lastDirectErr || "Gemini request failed");
           const rawResult = await directRes.json();
           const responseText = rawResult.candidates?.[0]?.content?.parts?.[0]?.text;
           if (!responseText) throw new Error("Empty response text from direct Gemini REST API");
